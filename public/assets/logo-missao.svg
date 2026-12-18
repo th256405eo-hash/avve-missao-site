@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Missão Sede de Deus">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6e29c" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#9e7b1b" />
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14171f" />
+      <stop offset="100%" stop-color="#07080b" />
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="114" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="2.5" />
+  <circle cx="120" cy="120" r="102" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" stroke-opacity="0.45" />
+  <!-- Cross -->
+  <path d="M116 44 H124 V82 H152 V90 H124 V156 H116 V90 H88 V82 H116 Z" fill="url(#goldGrad)" />
+  <!-- Flame / Water drop symbol -->
+  <path d="M120 132 C120 132 104 150 104 162 C104 170.8 111.2 178 120 178 C128.8 178 136 170.8 136 162 C136 150 120 132 120 132 Z" fill="none" stroke="url(#goldGrad)" stroke-width="2.2" />
+  <text x="120" y="202" text-anchor="middle" fill="#f3ead3" font-family="Georgia, serif" font-size="13" letter-spacing="2.5" font-weight="600">SEDE DE DEUS</text>
+</svg>

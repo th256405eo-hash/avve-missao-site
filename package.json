@@ -1,0 +1,13 @@
+{
+  "name": "avve-missao-site",
+  "version": "1.0.0",
+  "description": "Site institucional e portfólio integrado — Missão Sede de Deus & AVVE Records (Formiga-MG)",
+  "scripts": {
+    "build": "node scripts/inject-site-url.js",
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

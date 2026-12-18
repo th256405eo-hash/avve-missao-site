@@ -1,0 +1,49 @@
+{
+  "config": {
+    "whatsappNumber": "5537998369411",
+    "instagramMissao": "https://instagram.com/sedededeus.missao",
+    "instagramAvve": "https://instagram.com/avverecords",
+    "heroEyebrow": "Formiga · MG — Fé, Música & Literatura",
+    "heroTitle": "Missão Sede de Deus & AVVE Records",
+    "heroSubtitle": "Dois projetos integrados que unem evangelização católica, música autoral e produção editorial independente com propósito e excelência.",
+    "aboutTitle": "Uma amizade transformada em missão, música e palavra",
+    "aboutLead": "De Formiga (MG) para o Brasil: André Silva e Warlen Leal caminham juntos na evangelização, na cultura e na criação de obras que edificam.",
+    "aboutText": "A Missão Sede de Deus nasceu do desejo de anunciar o Evangelho através da música e da espiritualidade católica. Em sintonia com esse chamado, surgiu a AVVE Records — selo musical e editora independente fundada por André Silva e Warlen Leal para produzir, registrar e lançar obras musicais, culturais e literárias com identidade própria.",
+    "founder1Name": "André Silva",
+    "founder1Role": "Advogado, Consultor Jurídico e Escritor",
+    "founder1Bio": "Une a sólida trajetória jurídica à escrita reflexiva e católica, dedicando-se à pesquisa histórica, espiritualidade e produção literária na AVVE Records e na Missão Sede de Deus.",
+    "founder2Name": "Warlen Leal",
+    "founder2Role": "Barbeiro, Gerente Comercial e Músico",
+    "founder2Bio": "Com sensibilidade musical e visão empreendedora, conduz os arranjos, a direção artística e a organização dos projetos musicais e missionários em Formiga-MG e região."
+  },
+  "products": [
+    {
+      "id": "prod-padroeiros-por-profissao",
+      "title": "Livro \"Padroeiros por Profissão\"",
+      "category": "AVVE Records",
+      "description": "Obra de 285 páginas escrita por André Silva e Warlen Leal. Idealizada desde 2022 e lançada pela AVVE Records em setembro de 2026 no Salão Vicentino (Formiga-MG), trazendo a história e a relação dos santos padroeiros de diversas profissões.",
+      "price": "",
+      "image": "",
+      "buyEnabled": true,
+      "createdAt": "2026-09-15T12:00:00.000Z"
+    }
+  ],
+  "news": [
+    {
+      "id": "news-lancamento-padroeiros",
+      "title": "Lançamento Oficial: \"Padroeiros por Profissão\" no Salão Vicentino",
+      "tag": "AVVE Records",
+      "date": "Setembro de 2026",
+      "summary": "Em uma noite marcante no Salão Vicentino em Formiga-MG, André Silva e Warlen Leal lançaram oficialmente o livro \"Padroeiros por Profissão\" (285 páginas), fruto de uma caminhada iniciada em 2022.",
+      "image": ""
+    },
+    {
+      "id": "news-missao-sede-de-deus",
+      "title": "Missão Sede de Deus: Música e Evangelização Católica",
+      "tag": "Missão Sede de Deus",
+      "date": "Agenda Aberta",
+      "summary": "Acompanhe nossas noites de louvor, encontros de oração e projetos musicais pelo Instagram @sedededeus.missao. Convites para paróquias e eventos podem ser feitos diretamente pelo nosso canal.",
+      "image": ""
+    }
+  ]
+}
