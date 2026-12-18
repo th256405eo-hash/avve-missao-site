@@ -8,6 +8,7 @@ const path = require('path');
 
 const authHandler = require('./api/auth');
 const contentHandler = require('./api/content');
+const uploadUrlHandler = require('./api/upload-url');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -53,11 +54,12 @@ const server = http.createServer(async (req, res) => {
   enhanceRes(res);
   const urlPath = (req.url || '/').split('?')[0];
 
-  if (urlPath === '/api/auth' || urlPath === '/api/content') {
+  if (urlPath === '/api/auth' || urlPath === '/api/content' || urlPath === '/api/upload-url') {
     if (req.method === 'POST' || req.method === 'PUT') {
       req.body = await readBody(req);
     }
     if (urlPath === '/api/auth') return authHandler(req, res);
+    if (urlPath === '/api/upload-url') return uploadUrlHandler(req, res);
     return contentHandler(req, res);
   }
 

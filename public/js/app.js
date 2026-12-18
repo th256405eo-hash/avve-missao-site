@@ -16,6 +16,67 @@
 
   window.AppState = state;
 
+  /* ------------------------------------------------------------------
+   * Vídeos curtos / clipes: reconhece YouTube, Shorts, Instagram Reels,
+   * TikTok, Vimeo e arquivos de vídeo diretos (MP4/WebM/MOV).
+   * ------------------------------------------------------------------ */
+  const VideoUtils = {
+    parse(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!/^https?:\/\//i.test(url)) return null;
+      let m;
+
+      if ((m = url.match(/youtube\.com\/shorts\/([\w-]{6,})/i))) {
+        return { kind: 'iframe', src: `https://www.youtube.com/embed/${m[1]}?rel=0`, vertical: true };
+      }
+      if (
+        (m = url.match(/youtube\.com\/watch\?(?:.*&)?v=([\w-]{6,})/i)) ||
+        (m = url.match(/youtu\.be\/([\w-]{6,})/i)) ||
+        (m = url.match(/youtube\.com\/(?:embed|live)\/([\w-]{6,})/i))
+      ) {
+        return { kind: 'iframe', src: `https://www.youtube.com/embed/${m[1]}?rel=0`, vertical: false };
+      }
+      if ((m = url.match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]+)/i))) {
+        const type = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
+        return { kind: 'iframe', src: `https://www.instagram.com/${type}/${m[2]}/embed/`, vertical: true, tall: true };
+      }
+      if ((m = url.match(/tiktok\.com\/@[\w.-]+\/video\/(\d+)/i))) {
+        return { kind: 'iframe', src: `https://www.tiktok.com/embed/v2/${m[1]}`, vertical: true, tall: true };
+      }
+      if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i))) {
+        return { kind: 'iframe', src: `https://player.vimeo.com/video/${m[1]}`, vertical: false };
+      }
+      if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url) || /\/storage\/v1\/object\/public\//i.test(url)) {
+        return { kind: 'video', src: url, vertical: true };
+      }
+      return { kind: 'link', src: url };
+    },
+
+    renderPlayer(rawUrl, poster) {
+      const info = VideoUtils.parse(rawUrl);
+      if (!info) return '';
+      const src = escapeHtml(info.src);
+
+      if (info.kind === 'iframe') {
+        const cls = info.tall ? 'video-frame is-tall' : info.vertical ? 'video-frame is-vertical' : 'video-frame';
+        return `<div class="${cls}">
+          <iframe src="${src}" loading="lazy" title="Vídeo" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        </div>`;
+      }
+      if (info.kind === 'video') {
+        const posterAttr = poster ? ` poster="${escapeHtml(poster)}"` : '';
+        return `<div class="video-frame is-file">
+          <video src="${src}" controls playsinline preload="metadata"${posterAttr}></video>
+        </div>`;
+      }
+      return `<a class="btn btn-glass btn-sm video-link" href="${src}" target="_blank" rel="noopener noreferrer">▶ Assistir vídeo</a>`;
+    }
+  };
+
+  window.VideoUtils = VideoUtils;
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -137,23 +198,34 @@
 
     grid.innerHTML = state.news
       .map((item) => {
-        const mediaHtml = item.image
-          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />`
-          : `<div class="card-placeholder">
+        const videoInfo = item.videoUrl ? VideoUtils.parse(item.videoUrl) : null;
+        const hasEmbeddedVideo = videoInfo && videoInfo.kind !== 'link';
+
+        let mediaHtml;
+        if (hasEmbeddedVideo) {
+          mediaHtml = `<div class="card-media card-media-video">${VideoUtils.renderPlayer(item.videoUrl, item.image)}</div>`;
+        } else if (item.image) {
+          mediaHtml = `<div class="card-media"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" /></div>`;
+        } else {
+          mediaHtml = `<div class="card-media"><div class="card-placeholder">
                <img src="/assets/logo-missao.svg" alt="Missão Sede de Deus" />
                <span>${escapeHtml(item.tag || 'Novidade')}</span>
-             </div>`;
+             </div></div>`;
+        }
+
+        const linkBtn = videoInfo && videoInfo.kind === 'link' ? VideoUtils.renderPlayer(item.videoUrl) : '';
 
         return `
           <article class="news-card glass-card">
-            <div class="card-media">${mediaHtml}</div>
+            ${mediaHtml}
             <div class="card-body">
               <div class="card-meta">
-                <span class="badge">${escapeHtml(item.tag || 'Novidade')}</span>
+                <span class="badge">${hasEmbeddedVideo ? '🎬 ' : ''}${escapeHtml(item.tag || 'Novidade')}</span>
                 ${item.date ? `<span class="card-date">${escapeHtml(item.date)}</span>` : ''}
               </div>
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
               <p class="card-desc">${linkifyText(item.summary)}</p>
+              ${linkBtn}
             </div>
           </article>
         `;

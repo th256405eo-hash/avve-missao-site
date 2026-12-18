@@ -11,6 +11,8 @@
 
   let currentProdImage = '';
   let currentNewsImage = '';
+  let uploadedNewsVideo = '';
+  let videoUploading = false;
   let logoClicks = 0;
   let logoClickTimer = null;
 
@@ -190,7 +192,7 @@
       const title = document.createElement('strong');
       title.textContent = n.title;
       const meta = document.createElement('span');
-      meta.textContent = `${n.tag || 'Novidade'}${n.date ? ' • ' + n.date : ''}`;
+      meta.textContent = `${n.videoUrl ? '🎬 ' : ''}${n.tag || 'Novidade'}${n.date ? ' • ' + n.date : ''}`;
       info.append(title, meta);
 
       const actions = document.createElement('div');
@@ -236,6 +238,12 @@
     } else {
       $('newsImagePreviewWrap').hidden = true;
     }
+    const video = n.videoUrl || '';
+    const isUploaded = video && !(window.VideoUtils?.parse(video)?.kind === 'iframe');
+    uploadedNewsVideo = isUploaded ? video : '';
+    $('newsVideoUrl').value = isUploaded ? '' : video;
+    $('newsVideoInput').value = '';
+    renderVideoPreview(video);
     $('newsFormTitle').textContent = 'Editar Publicação';
     $('cancelNewsEditBtn').hidden = false;
   }
@@ -244,6 +252,9 @@
     $('newsForm').reset();
     $('newsId').value = '';
     currentNewsImage = '';
+    uploadedNewsVideo = '';
+    renderVideoPreview('');
+    $('newsVideoProgress').hidden = true;
     $('newsImagePreviewWrap').hidden = true;
     $('newsFormTitle').textContent = 'Nova Publicação';
     $('cancelNewsEditBtn').hidden = true;
@@ -259,6 +270,124 @@
     $('cfgAboutText').value = c.aboutText || '';
     $('cfgFounder1Bio').value = c.founder1Bio || '';
     $('cfgFounder2Bio').value = c.founder2Bio || '';
+  }
+
+  function renderVideoPreview(url) {
+    const wrap = $('newsVideoPreviewWrap');
+    const box = $('newsVideoPreview');
+    if (!wrap || !box) return;
+    const html = url && window.VideoUtils ? window.VideoUtils.renderPlayer(url, '') : '';
+    if (!html) {
+      box.innerHTML = '';
+      wrap.hidden = true;
+      return;
+    }
+    box.innerHTML = html;
+    wrap.hidden = false;
+  }
+
+  function getVideoDuration(file) {
+    return new Promise((resolve) => {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      const objectUrl = URL.createObjectURL(file);
+      v.onloadedmetadata = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(v.duration || 0);
+      };
+      v.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(0);
+      };
+      v.src = objectUrl;
+    });
+  }
+
+  function uploadWithProgress(url, file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', url);
+      xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      xhr.setRequestHeader('x-upsert', 'false');
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error(`Falha no envio do vídeo (${xhr.status}).`));
+      };
+      xhr.onerror = () => reject(new Error('Erro de conexão ao enviar o vídeo.'));
+      xhr.send(file);
+    });
+  }
+
+  async function handleVideoSelect(inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+
+    const MAX_BYTES = 50 * 1024 * 1024;
+    const MAX_SECONDS = 180;
+
+    if (!file.type.startsWith('video/')) {
+      showStatus('Selecione um arquivo de vídeo.', true);
+      inputEl.value = '';
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      showStatus('Vídeo muito grande (máx. 50 MB). Dica: grave em 720p ou poste no YouTube/Instagram e cole o link.', true);
+      inputEl.value = '';
+      return;
+    }
+    const duration = await getVideoDuration(file);
+    if (duration > MAX_SECONDS) {
+      showStatus('Vídeo muito longo (máx. 3 minutos). Para vídeos maiores, use um link do YouTube.', true);
+      inputEl.value = '';
+      return;
+    }
+
+    const progress = $('newsVideoProgress');
+    const bar = $('newsVideoProgressBar');
+    const text = $('newsVideoProgressText');
+    const saveBtn = $('saveNewsBtn');
+
+    videoUploading = true;
+    saveBtn.disabled = true;
+    progress.hidden = false;
+    bar.style.width = '0%';
+    text.textContent = 'Preparando envio...';
+
+    try {
+      const res = await fetch('/api/upload-url', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.uploadUrl) {
+        throw new Error(data.error || 'Não foi possível preparar o envio do vídeo.');
+      }
+
+      await uploadWithProgress(data.uploadUrl, file, (pct) => {
+        bar.style.width = `${pct}%`;
+        text.textContent = `Enviando vídeo... ${pct}%`;
+      });
+
+      uploadedNewsVideo = data.publicUrl;
+      $('newsVideoUrl').value = '';
+      renderVideoPreview(uploadedNewsVideo);
+      text.textContent = 'Vídeo enviado! Agora clique em "Publicar Novidade".';
+      showStatus('Vídeo enviado com sucesso!');
+    } catch (err) {
+      progress.hidden = true;
+      inputEl.value = '';
+      showStatus(err.message, true);
+    } finally {
+      videoUploading = false;
+      saveBtn.disabled = false;
+    }
   }
 
   async function handleImageSelect(inputEl, previewImg, previewWrap, setter) {
@@ -371,6 +500,25 @@
       $('newsImagePreviewWrap').hidden = true;
     });
 
+    // Vídeos curtos / clipes
+    $('newsVideoInput')?.addEventListener('change', (e) => handleVideoSelect(e.target));
+    $('newsVideoUrl')?.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        uploadedNewsVideo = '';
+        $('newsVideoInput').value = '';
+        $('newsVideoProgress').hidden = true;
+      }
+      renderVideoPreview(val || uploadedNewsVideo);
+    });
+    $('removeNewsVideoBtn')?.addEventListener('click', () => {
+      uploadedNewsVideo = '';
+      $('newsVideoUrl').value = '';
+      $('newsVideoInput').value = '';
+      $('newsVideoProgress').hidden = true;
+      renderVideoPreview('');
+    });
+
     // CRUD Produto (salva item individualmente)
     $('productForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -402,6 +550,10 @@
     // CRUD Novidade (salva item individualmente)
     $('newsForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (videoUploading) {
+        showStatus('Aguarde o vídeo terminar de enviar.', true);
+        return;
+      }
       const id = $('newsId').value || `news-${Date.now()}`;
       const item = {
         id,
@@ -409,7 +561,8 @@
         tag: $('newsTag').value,
         date: $('newsDate').value.trim(),
         summary: $('newsSummary').value.trim(),
-        image: currentNewsImage
+        image: currentNewsImage,
+        videoUrl: $('newsVideoUrl').value.trim() || uploadedNewsVideo
       };
 
       try {

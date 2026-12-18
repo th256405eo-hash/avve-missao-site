@@ -199,7 +199,7 @@
         <div class="section-header reveal">
           <span class="section-tag">Agenda &amp; Registros</span>
           <h2 class="section-title">Galeria &amp; Novidades</h2>
-          <p class="section-lead">Avisos, eventos, apresentações musicais e momentos marcantes da nossa caminhada.</p>
+          <p class="section-lead">Avisos, eventos, vídeos, clipes, apresentações musicais e momentos marcantes da nossa caminhada.</p>
         </div>
 
         <div class="news-grid" id="newsGrid">
@@ -409,11 +409,30 @@
               <textarea id="newsSummary" rows="4" required placeholder="Escreva os detalhes do evento, aviso ou novidade..."></textarea>
             </div>
             <div class="form-group">
-              <label for="newsImageInput">Foto (otimizada automaticamente para &le; 120 KB)</label>
+              <label for="newsImageInput">Foto / Capa (otimizada automaticamente para &le; 120 KB)</label>
               <input type="file" id="newsImageInput" accept="image/*" />
               <div class="image-preview-wrap" id="newsImagePreviewWrap" hidden>
                 <img id="newsImagePreview" alt="Prévia da publicação" />
                 <button type="button" class="btn btn-glass btn-sm" id="removeNewsImageBtn">Remover foto</button>
+              </div>
+            </div>
+            <div class="video-box">
+              <span class="video-box-title">🎬 Vídeo curto / Clipe (opcional)</span>
+              <div class="form-group">
+                <label for="newsVideoUrl">Cole um link: YouTube, Shorts, Instagram Reels, TikTok ou Vimeo</label>
+                <input type="url" id="newsVideoUrl" placeholder="https://youtube.com/shorts/... ou https://instagram.com/reel/..." />
+              </div>
+              <div class="form-group">
+                <label for="newsVideoInput">...ou envie um vídeo do celular (MP4/MOV/WebM, até 50 MB e 3 min)</label>
+                <input type="file" id="newsVideoInput" accept="video/*" />
+                <div class="upload-progress" id="newsVideoProgress" hidden>
+                  <div class="upload-progress-bar" id="newsVideoProgressBar"></div>
+                  <span id="newsVideoProgressText">Enviando...</span>
+                </div>
+              </div>
+              <div class="video-preview-wrap" id="newsVideoPreviewWrap" hidden>
+                <div class="video-preview" id="newsVideoPreview"></div>
+                <button type="button" class="btn btn-glass btn-sm" id="removeNewsVideoBtn">Remover vídeo</button>
               </div>
             </div>
             <div class="form-actions">

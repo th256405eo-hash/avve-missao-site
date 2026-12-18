@@ -17,6 +17,7 @@ Arquitetura limpa, sem dependências pesadas de build, pronta para deploy gratui
 - `public/assets/logo-missao.svg` — Emblema da Missão Sede de Deus (pode ser substituído por `.png`/`.jpg` se desejar)
 - `api/auth.js` — Autenticação segura via variáveis de ambiente (`ADMIN_USER`, `ADMIN_PASS`)
 - `api/content.js` e `api/_storage.js` — Persistência individual por item no Supabase, Firebase Firestore ou fallback local
+- `api/upload-url.js` — Gera URL assinada para envio de vídeos curtos direto ao Supabase Storage
 - `data/initial-data.json` — Conteúdo inicial pré-cadastrado (inclui o livro *"Padroeiros por Profissão"*)
 
 ---
@@ -71,6 +72,7 @@ Escolha **uma** das duas opções abaixo:
    - `SUPABASE_URL` (Project URL)
    - `SUPABASE_SERVICE_ROLE_KEY` (chave `service_role`, mantida em segredo na Vercel)
 4. Adicione essas duas variáveis na Vercel e faça um **Redeploy**.
+5. *(Vídeos)* O bucket público `midia` do **Storage** é criado automaticamente no primeiro envio de vídeo. Se preferir criar manualmente: **Storage → New bucket →** nome `midia`, marcado como **Public bucket**. (Para usar outro nome, defina `SUPABASE_BUCKET` na Vercel.)
 
 #### Opção B: Firebase Firestore
 1. Crie um projeto gratuito no [Firebase Console](https://console.firebase.google.com) e ative o **Cloud Firestore**.
@@ -80,6 +82,17 @@ Escolha **uma** das duas opções abaixo:
    - `FIREBASE_CLIENT_EMAIL` (`client_email` do JSON)
    - `FIREBASE_PRIVATE_KEY` (`private_key` do JSON)
 4. Faça um **Redeploy**.
+
+---
+
+## Vídeos Curtos e Clipes na Galeria
+
+No painel admin, aba **Galeria / Novidades**, cada publicação aceita um vídeo de duas formas:
+
+1. **Colar um link** (funciona sempre, sem custo de armazenamento): YouTube, YouTube Shorts, Instagram Reels/Posts, TikTok ou Vimeo. O vídeo aparece tocando direto no card do site.
+2. **Enviar do celular** (MP4/MOV/WebM, até **50 MB** e **3 minutos**): o arquivo vai **direto do navegador para o Supabase Storage** usando uma URL assinada gerada por `api/upload-url.js`, sem passar pela função da Vercel (evita o erro `413`). Requer o **Supabase** configurado.
+
+> Dica: o plano gratuito do Supabase oferece 1 GB de armazenamento. Para vídeos longos ou muitos clipes, prefira postar no YouTube/Instagram e colar o link.
 
 ---
 
