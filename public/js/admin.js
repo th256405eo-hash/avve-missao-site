@@ -99,6 +99,7 @@
     renderAdminProducts();
     renderAdminNews();
     fillConfigForm();
+    fillColorsForm();
   }
 
   function renderAdminProducts() {
@@ -276,6 +277,42 @@
     $('cfgAboutText').value = c.aboutText || '';
     $('cfgFounder1Bio').value = c.founder1Bio || '';
     $('cfgFounder2Bio').value = c.founder2Bio || '';
+  }
+
+  const COLOR_FIELDS = [
+    ['clrBgDeep', 'bgDeep'],
+    ['clrBgSurface', 'bgSurface'],
+    ['clrBgCard', 'bgCard'],
+    ['clrNavbarBg', 'navbarBg'],
+    ['clrFooterBg', 'footerBg'],
+    ['clrAccent', 'accent'],
+    ['clrAccentLight', 'accentLight'],
+    ['clrSilver', 'silver'],
+    ['clrTextPrimary', 'textPrimary'],
+    ['clrTextSecondary', 'textSecondary'],
+    ['clrWhatsapp', 'whatsapp']
+  ];
+
+  function readColorsFromForm() {
+    const out = {};
+    COLOR_FIELDS.forEach(([inputId, key]) => {
+      const el = $(inputId);
+      if (el) out[key] = el.value;
+    });
+    return out;
+  }
+
+  function fillColorsForm(overrideColors) {
+    const defaults = window.DEFAULT_THEME_COLORS || {};
+    const saved = overrideColors || window.AppState?.config?.themeColors || {};
+    const merged = { ...defaults, ...saved };
+    COLOR_FIELDS.forEach(([inputId, key]) => {
+      const el = $(inputId);
+      if (!el || !merged[key]) return;
+      el.value = merged[key];
+      const hexLabel = document.querySelector(`[data-hex-for="${inputId}"]`);
+      if (hexLabel) hexLabel.textContent = merged[key];
+    });
   }
 
   function renderVideoPreview(url) {
@@ -602,6 +639,41 @@
       try {
         await apiPost({ action: 'save_config', config });
         showStatus('Textos e contatos atualizados!');
+        await window.refreshSiteContent();
+      } catch (err) {
+        showStatus(err.message, true);
+      }
+    });
+
+    // Cores & Visual (prévia ao vivo + salvar)
+    COLOR_FIELDS.forEach(([inputId]) => {
+      $(inputId)?.addEventListener('input', (e) => {
+        const hexLabel = document.querySelector(`[data-hex-for="${inputId}"]`);
+        if (hexLabel) hexLabel.textContent = e.target.value;
+        if (window.applyThemeColors) {
+          window.applyThemeColors(readColorsFromForm());
+        }
+      });
+    });
+
+    $('resetColorsBtn')?.addEventListener('click', () => {
+      const defaults = window.DEFAULT_THEME_COLORS || {};
+      fillColorsForm(defaults);
+      if (window.applyThemeColors) window.applyThemeColors(defaults);
+      showStatus('Prévia restaurada para o padrão. Clique em "Salvar Cores" para confirmar.');
+    });
+
+    $('colorsForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const current = window.AppState?.config || {};
+      const config = {
+        ...current,
+        themeColors: readColorsFromForm()
+      };
+
+      try {
+        await apiPost({ action: 'save_config', config });
+        showStatus('Cores do site salvas com sucesso!');
         await window.refreshSiteContent();
       } catch (err) {
         showStatus(err.message, true);

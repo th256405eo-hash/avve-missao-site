@@ -101,8 +101,54 @@
     return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
   }
 
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '').replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  const DEFAULT_THEME_COLORS = {
+    bgDeep: '#06070a',
+    bgSurface: '#0d1017',
+    bgCard: '#12161f',
+    navbarBg: '#06070a',
+    footerBg: '#040508',
+    accent: '#d4af37',
+    accentLight: '#f3dc8d',
+    silver: '#dce8f8',
+    textPrimary: '#f5f3ee',
+    textSecondary: '#b9c2d0',
+    whatsapp: '#25d366'
+  };
+
+  function applyThemeColors(custom) {
+    const c = { ...DEFAULT_THEME_COLORS, ...(custom || {}) };
+    const root = document.documentElement.style;
+    root.setProperty('--bg-deep', c.bgDeep);
+    root.setProperty('--bg-surface', hexToRgba(c.bgSurface, 0.72) || c.bgSurface);
+    root.setProperty('--bg-glass', hexToRgba(c.bgCard, 0.68) || c.bgCard);
+    root.setProperty('--bg-glass-hover', hexToRgba(c.bgCard, 0.86) || c.bgCard);
+    root.setProperty('--navbar-bg', hexToRgba(c.navbarBg, 0.82) || c.navbarBg);
+    root.setProperty('--footer-bg', hexToRgba(c.footerBg, 0.92) || c.footerBg);
+    root.setProperty('--gold', c.accent);
+    root.setProperty('--border-gold', hexToRgba(c.accent, 0.35) || c.accent);
+    root.setProperty('--gold-light', c.accentLight);
+    root.setProperty('--silver', c.silver);
+    root.setProperty('--text-primary', c.textPrimary);
+    root.setProperty('--text-secondary', c.textSecondary);
+    root.setProperty('--whatsapp-bg', c.whatsapp);
+    root.setProperty('--whatsapp-bg-dark', c.whatsapp);
+  }
+
+  window.DEFAULT_THEME_COLORS = DEFAULT_THEME_COLORS;
+  window.applyThemeColors = applyThemeColors;
+
   function applyConfig() {
     const c = state.config || {};
+    applyThemeColors(c.themeColors);
     const setText = (id, val) => {
       const el = document.getElementById(id);
       if (el && val) el.textContent = val;

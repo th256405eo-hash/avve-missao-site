@@ -3,6 +3,10 @@
   --bg-surface: #0d1017;
   --bg-glass: rgba(18, 22, 31, 0.68);
   --bg-glass-hover: rgba(25, 31, 44, 0.82);
+  --navbar-bg: rgba(6, 7, 10, 0.78);
+  --footer-bg: rgba(4, 5, 8, 0.9);
+  --whatsapp-bg: #25d366;
+  --whatsapp-bg-dark: #128c7e;
   --border-subtle: rgba(220, 232, 248, 0.11);
   --border-gold: rgba(212, 175, 55, 0.35);
 
@@ -118,7 +122,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(6, 7, 10, 0.78);
+  background: var(--navbar-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
@@ -275,7 +279,7 @@ a {
 }
 
 .btn-whatsapp {
-  background: linear-gradient(135deg, #25d366, #128c7e);
+  background: linear-gradient(135deg, var(--whatsapp-bg), var(--whatsapp-bg-dark));
   color: #ffffff;
   box-shadow: 0 8px 22px rgba(37, 211, 102, 0.22);
 }
@@ -317,7 +321,7 @@ a {
   line-height: 1.12;
   letter-spacing: 0.02em;
   margin-bottom: 1.2rem;
-  background: linear-gradient(180deg, #ffffff 10%, var(--silver) 95%);
+  background: linear-gradient(180deg, var(--text-primary) 10%, var(--silver) 95%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -441,7 +445,7 @@ a {
 }
 
 .section-alt {
-  background: linear-gradient(180deg, rgba(13, 16, 23, 0.45) 0%, rgba(13, 16, 23, 0.85) 50%, rgba(13, 16, 23, 0.45) 100%);
+  background: var(--bg-surface);
   border-block: 1px solid rgba(220, 232, 248, 0.06);
 }
 
@@ -765,7 +769,7 @@ a {
 .footer {
   border-top: 1px solid var(--border-subtle);
   padding: 2.2rem 0;
-  background: rgba(4, 5, 8, 0.9);
+  background: var(--footer-bg);
 }
 
 .footer-inner {
@@ -1222,6 +1226,52 @@ a {
   font-size: 0.78rem;
   line-height: 26px;
   color: var(--text-primary);
+}
+
+/* Color Picker Grid (Admin) */
+.colors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.color-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 9, 14, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+
+.color-item-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.color-item-label strong {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.color-item-label span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-family: monospace;
+}
+
+.color-item input[type="color"] {
+  width: 42px;
+  height: 36px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 /* Responsive */

@@ -328,6 +328,7 @@
         <button type="button" class="admin-tab active" data-admin-tab="products">Produtos</button>
         <button type="button" class="admin-tab" data-admin-tab="news">Galeria / Novidades</button>
         <button type="button" class="admin-tab" data-admin-tab="config">Textos &amp; Contato</button>
+        <button type="button" class="admin-tab" data-admin-tab="colors">Cores &amp; Visual</button>
       </div>
 
       <div class="admin-status is-error" id="dbWarning" hidden>
@@ -490,6 +491,97 @@
           </div>
           <div class="form-actions form-span-2">
             <button type="submit" class="btn btn-gold" id="saveConfigBtn">Salvar Configurações</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Aba Cores & Visual -->
+      <div class="admin-pane" id="pane-colors">
+        <form id="colorsForm" class="admin-form">
+          <h3>Personalizar Cores do Site</h3>
+          <p class="card-date">Altere qualquer cor abaixo para ver o resultado em tempo real no site. Clique em "Salvar Cores" para gravar.</p>
+          <div class="colors-grid">
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Fundo Principal</strong>
+                <span data-hex-for="clrBgDeep">#06070a</span>
+              </div>
+              <input type="color" id="clrBgDeep" value="#06070a" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Fundo Seções Alternadas</strong>
+                <span data-hex-for="clrBgSurface">#0d1017</span>
+              </div>
+              <input type="color" id="clrBgSurface" value="#0d1017" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Fundo dos Cards</strong>
+                <span data-hex-for="clrBgCard">#12161f</span>
+              </div>
+              <input type="color" id="clrBgCard" value="#12161f" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Cabeçalho (Navbar)</strong>
+                <span data-hex-for="clrNavbarBg">#06070a</span>
+              </div>
+              <input type="color" id="clrNavbarBg" value="#06070a" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Rodapé (Footer)</strong>
+                <span data-hex-for="clrFooterBg">#040508</span>
+              </div>
+              <input type="color" id="clrFooterBg" value="#040508" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Destaque / Botões (Dourado)</strong>
+                <span data-hex-for="clrAccent">#d4af37</span>
+              </div>
+              <input type="color" id="clrAccent" value="#d4af37" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Destaque Claro / Badges</strong>
+                <span data-hex-for="clrAccentLight">#f3dc8d</span>
+              </div>
+              <input type="color" id="clrAccentLight" value="#f3dc8d" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Detalhes Prata / Títulos</strong>
+                <span data-hex-for="clrSilver">#dce8f8</span>
+              </div>
+              <input type="color" id="clrSilver" value="#dce8f8" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Texto Principal</strong>
+                <span data-hex-for="clrTextPrimary">#f5f3ee</span>
+              </div>
+              <input type="color" id="clrTextPrimary" value="#f5f3ee" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Texto Secundário</strong>
+                <span data-hex-for="clrTextSecondary">#b9c2d0</span>
+              </div>
+              <input type="color" id="clrTextSecondary" value="#b9c2d0" />
+            </label>
+            <label class="color-item">
+              <div class="color-item-label">
+                <strong>Botão "Compre já" (WhatsApp)</strong>
+                <span data-hex-for="clrWhatsapp">#25d366</span>
+              </div>
+              <input type="color" id="clrWhatsapp" value="#25d366" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-gold" id="saveColorsBtn">Salvar Cores</button>
+            <button type="button" class="btn btn-glass" id="resetColorsBtn">Restaurar Cores Padrão</button>
           </div>
         </form>
       </div>
