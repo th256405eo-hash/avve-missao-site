@@ -41,6 +41,18 @@ function getSupabaseHeaders() {
   };
 }
 
+function supabaseFriendlyError(op, status, errText) {
+  if (/PGRST205|PGRST106|42P01|site_records/i.test(errText) && (status === 404 || status === 400)) {
+    return new Error(
+      'A tabela "site_records" ainda não existe no Supabase. Abra o SQL Editor do Supabase e rode o comando do README.'
+    );
+  }
+  if (status === 401 || status === 403) {
+    return new Error('Chave do Supabase inválida. Confira SUPABASE_SERVICE_ROLE_KEY na Vercel.');
+  }
+  return new Error(`Supabase ${op} falhou (${status}): ${errText}`);
+}
+
 async function supabaseLoadAll() {
   const baseUrl = process.env.SUPABASE_URL.replace(/\/+$/, '');
   const res = await fetch(`${baseUrl}/rest/v1/site_records?select=id,type,data`, {
@@ -48,7 +60,7 @@ async function supabaseLoadAll() {
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Supabase GET falhou (${res.status}): ${errText}`);
+    throw supabaseFriendlyError('GET', res.status, errText);
   }
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) {
@@ -67,7 +79,7 @@ async function supabaseUpsertRecord(id, type, data) {
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Supabase UPSERT falhou (${res.status}): ${errText}`);
+    throw supabaseFriendlyError('UPSERT', res.status, errText);
   }
 }
 
@@ -82,7 +94,7 @@ async function supabaseDeleteRecord(id) {
   );
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Supabase DELETE falhou (${res.status}): ${errText}`);
+    throw supabaseFriendlyError('DELETE', res.status, errText);
   }
 }
 
@@ -236,7 +248,7 @@ function localSaveAll(store) {
   const isVercelProd = process.env.VERCEL === '1';
   if (isVercelProd) {
     throw new Error(
-      'Nenhum banco externo (Supabase ou Firebase) configurado nas variáveis de ambiente da Vercel.'
+      'Nenhum banco de dados conectado: configure o Supabase (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY) nas variáveis de ambiente da Vercel e faça Redeploy.'
     );
   }
   fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify(store, null, 2), 'utf8');

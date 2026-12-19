@@ -34,6 +34,7 @@
     el.classList.toggle('is-error', isError);
     el.hidden = false;
     clearTimeout(el._timer);
+    if (isError) return; // erros ficam visíveis até a próxima ação
     el._timer = setTimeout(() => {
       el.hidden = true;
     }, 5000);
@@ -88,6 +89,11 @@
     const badge = $('storageModeBadge');
     if (badge) {
       badge.textContent = modeLabels[state.storageMode] || 'Conectado';
+    }
+
+    const dbWarning = $('dbWarning');
+    if (dbWarning) {
+      dbWarning.hidden = state.storageMode !== 'vercel-fallback-readonly';
     }
 
     renderAdminProducts();
